@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { Loader2 } from "lucide-react";
 
@@ -44,10 +44,14 @@ export default function SignupPage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
+      // 1. Create the user
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const newUser = userCredential.user;
 
-      // Create user profile in Firestore
+      // 2. Sign in the new user to establish an authenticated session for Firestore rules
+      await signInWithEmailAndPassword(auth, values.email, values.password);
+
+      // 3. Create user profile in Firestore
       await setDoc(doc(db, "users", newUser.uid), {
         userId: newUser.uid,
         email: newUser.email,
@@ -64,10 +68,6 @@ export default function SignupPage() {
     } finally {
       setIsLoading(false);
     }
-  }
-
-  if (user) {
-    return null;
   }
 
   return (
