@@ -1,15 +1,23 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{userId} {
-      // Users can only read and write to their own user document
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
+
     match /tasks/{taskId} {
-      // Users can create a task if they are logged in and the task's userId matches their own.
-      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
-      // Users can read, update, or delete a task if they are the owner of that task.
+      // Allow a user to read, update, or delete their own task document
       allow read, update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+      
+      // Allow a user to create a task if they are logged in and the task's userId matches their own
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+    }
+
+    // This rule is necessary to allow the query in the TaskList component.
+    // It allows a user to query the 'tasks' collection only if they are filtering by their own userId.
+    match /tasks/{document=**} {
+      allow list: if request.auth != null && request.query.resource.data.userId == request.auth.uid;
     }
   }
 }
