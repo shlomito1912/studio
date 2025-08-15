@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -35,6 +35,12 @@ export default function SignupPage() {
     defaultValues: { email: "", password: "" },
   });
 
+  useEffect(() => {
+    if (user) {
+      router.replace("/");
+    }
+  }, [user, router]);
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
@@ -61,7 +67,6 @@ export default function SignupPage() {
   }
 
   if (user) {
-    router.replace("/");
     return null;
   }
 
