@@ -15,6 +15,7 @@ import {
   deleteDoc,
   type DocumentData,
   type QueryDocumentSnapshot,
+  documentId,
 } from "firebase/firestore";
 import { AlertTriangle, Loader2 } from "lucide-react";
 
@@ -78,7 +79,7 @@ export function TaskList() {
       const q = query(
         collection(db, "tasks"),
         where("userId", "==", user.uid),
-        orderBy("timestamp", "desc"),
+        orderBy(documentId(), "desc"),
         startAfter(lastVisible),
         limit(TASKS_PER_PAGE)
       );
@@ -110,7 +111,7 @@ export function TaskList() {
     const q = query(
       collection(db, "tasks"),
       where("userId", "==", user.uid),
-      orderBy("timestamp", "desc"),
+      orderBy(documentId(), "desc"),
       limit(TASKS_PER_PAGE)
     );
 
